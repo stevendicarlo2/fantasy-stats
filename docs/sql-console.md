@@ -23,9 +23,11 @@ Postseason itself covers the playoff, consolation, and bye weeks. The process
 receives read-only access to the
 repository and is directed to the SQL console, storage, analytics, playoff,
 libSQL persistence, scoring-view, and migration documentation before writing
-the query. Custom instructions, built-in MCP servers, remote access, temporary
-directory access, file writes, shell commands, web access, and subagents are
-disabled. The subprocess also receives only the operating-system, user-profile,
+the query. Custom instructions, built-in MCP servers, temporary directory
+access, file writes, shell commands, web access, and subagents are disabled.
+Session-history syncing is disabled with `--sync-session=off`; generation
+does not enable incoming remote control. The subprocess also receives only the
+operating-system, user-profile,
 certificate, and Copilot configuration variables needed to start; application
 credentials such as Turso and ESPN environment variables are not inherited.
 Generation requests require same-origin JSON posts. Leaving the page aborts the

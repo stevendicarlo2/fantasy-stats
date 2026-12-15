@@ -81,6 +81,9 @@ describe("CopilotCliSqlQueryGenerator", () => {
     expect(args).toContain("--disallow-temp-dir");
     expect(args).toContain("--disable-builtin-mcps");
     expect(args).toContain("--no-custom-instructions");
+    expect(args).toContain("--sync-session=off");
+    expect(args).not.toContain("--no-remote");
+    expect(args).not.toContain("--no-remote-export");
     expect(args).toContain("--output-format");
     expect(args).toContain("--stream");
     expect(args.at(-1)).toContain("docs/sql-console.md");
