@@ -989,6 +989,88 @@ describe("EspnFantasySource fetchTransactions", () => {
     ]);
   });
 
+  it("infers a zero transaction scoring period from the request that returned it", async () => {
+    const settings = createSettingsPayload({
+      matchupPeriods: { "1": [3] },
+      matchupPeriodCount: 1,
+      firstScoringPeriod: 3,
+      latestScoringPeriod: 3,
+    });
+    const transaction = {
+      id: "nightly-roster-update",
+      type: "ROSTER",
+      status: "EXECUTED",
+      scoringPeriodId: 0,
+      teamId: 2,
+      items: [
+        {
+          playerId: 501,
+          type: "DROP",
+          fromTeamId: 2,
+          toTeamId: 0,
+        },
+      ],
+    };
+    const source = createRoutedSource((url) => {
+      const view = url.searchParams.get("view");
+
+      if (view === "mSettings") return { body: settings };
+      if (view === "mTransactions2") {
+        expect(url.searchParams.get("scoringPeriodId")).toBe("3");
+        return { body: { transactions: [transaction] } };
+      }
+      if (view === "mDraftDetail") {
+        return { body: { draftDetail: { picks: [] } } };
+      }
+      if (view === "kona_player_info") {
+        return { body: { players: [catalogPlayer(501)] } };
+      }
+      return undefined;
+    });
+
+    const result = await source.fetchTransactions({
+      year: 2025,
+      knownMappings: [],
+    });
+
+    if (result.availability !== "available") {
+      throw new Error("expected transaction data to be available");
+    }
+
+    expect(result.snapshot.transactions).toHaveLength(1);
+    expect(result.snapshot.transactions[0].scoringPeriod).toBe(3);
+  });
+
+  it("rejects a zero-period transaction returned for multiple scoring periods", async () => {
+    const settings = createSettingsPayload({
+      matchupPeriods: { "1": [3, 4] },
+      matchupPeriodCount: 1,
+      firstScoringPeriod: 3,
+      latestScoringPeriod: 4,
+    });
+    const transaction = {
+      id: "ambiguous-nightly-roster-update",
+      type: "ROSTER",
+      status: "EXECUTED",
+      scoringPeriodId: 0,
+      teamId: 2,
+      items: [],
+    };
+    const source = createRoutedSource((url) => {
+      const view = url.searchParams.get("view");
+
+      if (view === "mSettings") return { body: settings };
+      if (view === "mTransactions2") {
+        return { body: { transactions: [transaction] } };
+      }
+      return undefined;
+    });
+
+    await expect(
+      source.fetchTransactions({ year: 2025, knownMappings: [] }),
+    ).rejects.toThrow(/returned for multiple scoring periods/);
+  });
+
   it("collapses TRADE_ACCEPT and TRADE_UPHOLD records for one workflow into one executed trade", async () => {
     const settings = createSettingsPayload();
     const draftPayload = { draftDetail: { picks: [] } };
