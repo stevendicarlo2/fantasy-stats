@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
+  analyticsMetrics,
   findAnalyticsValueRange,
   sortAnalyticsSummary,
   type AnalyticsFilters,
@@ -94,36 +95,27 @@ export function SeasonAnalyticsTable({
   const totalRanges = useMemo(
     () =>
       new Map(
-        totalColumns.map(({ key, metric, perspective }) => [
-          key,
+        analyticsMetrics.map((metric) => [
+          metric,
           findAnalyticsValueRange(
-            heatRows.map((row) => row.totals[perspective][metric]),
+            heatRows.flatMap((row) => [
+              row.totals.team[metric],
+              row.totals.opponent[metric],
+            ]),
           ),
         ]),
       ),
-    [heatRows, totalColumns],
+    [heatRows],
   );
-  const weeklyRanges = useMemo(
+  const weeklyRange = useMemo(
     () =>
-      new Map(
-        weeks.map((week) => [
-          week,
-          findAnalyticsValueRange(
-            records
-              .filter((record) => record.week === week)
-              .map(
-                (record) =>
-                  record[filters.tablePerspective][filters.tableMetric],
-              ),
-          ),
+      findAnalyticsValueRange(
+        records.flatMap((record) => [
+          record.team[filters.tableMetric],
+          record.opponent[filters.tableMetric],
         ]),
       ),
-    [
-      filters.tableMetric,
-      filters.tablePerspective,
-      records,
-      weeks,
-    ],
+    [filters.tableMetric, records],
   );
   const tableStyle = {
     "--person-column-width": "96px",
@@ -331,7 +323,7 @@ export function SeasonAnalyticsTable({
                             }rem)`,
                             backgroundColor: analyticsHeatColor(
                               value,
-                              totalRanges.get(key) ?? null,
+                              totalRanges.get(metric) ?? null,
                             ),
                             color: "#20252a",
                           }}
@@ -360,7 +352,7 @@ export function SeasonAnalyticsTable({
                             : {
                                 backgroundColor: analyticsHeatColor(
                                   value,
-                                  weeklyRanges.get(week) ?? null,
+                                  weeklyRange,
                                 ),
                                 color: "#20252a",
                               }
