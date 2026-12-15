@@ -1,4 +1,4 @@
-import { SafeOperationalError } from "@/application/errors";
+import { isSafeOperationalError } from "@/application/errors";
 import {
   SQL_QUERY_REQUEST_MAX_LENGTH,
 } from "@/application/services/sql-query-assistant-service";
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
               ...state,
               status: "error",
               message:
-                error instanceof SafeOperationalError
+                isSafeOperationalError(error)
                   ? error.message
                   : error instanceof Error
                     ? error.message
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
           send({
             type: "error",
             message:
-              error instanceof SafeOperationalError
+              isSafeOperationalError(error)
                 ? error.message
                 : "Copilot query generation failed unexpectedly",
           });

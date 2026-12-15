@@ -60,6 +60,10 @@ Next.js server cannot invoke a Copilot CLI installation on a user's computer.
 The page runs `copilot --version` once per server runtime before displaying the
 query-generation form. This verifies that the executable can start; login and
 service availability errors are still reported when generation is attempted.
+Safe operational errors remain recognizable across Next.js server bundles,
+so cached runtime failures retain their user-facing messages. Unexpected
+generation failures still receive a generic message rather than exposing
+internal diagnostics.
 
 The Copilot request and SQL editor use separate forms, so generating a query
 does not require the existing SQL statement or parameter fields to be valid.
