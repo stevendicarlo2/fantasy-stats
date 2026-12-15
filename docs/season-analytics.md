@@ -52,8 +52,13 @@ between:
   week cells and standings order.
 
 Every column is sortable. Total and weekly values are color-scaled from lower
-to higher values. Heat-scale bounds always use every franchise for the same
-week range, so hiding rows does not change the meaning of existing colors.
+to higher values, with a separate scale for each metric (NP, ANP, and score).
+Weekly heat-scale bounds use every franchise and every recorded regular-season
+week, shared by team and opponent values. Equal values have equal colors across
+weeks and perspectives, even when people or week filters change.
+Totals use separate per-metric scales based on every franchise's totals for the
+selected week range, shared by team and opponent totals regardless of which
+perspectives are visible. Hiding rows does not change either scale.
 Person, team, and visible total columns remain frozen during horizontal
 scrolling. Default standings show a cutoff rule after the season's configured
 number of ESPN playoff teams; filtered standings and alternate sorts omit it.
