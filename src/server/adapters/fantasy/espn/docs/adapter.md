@@ -98,6 +98,12 @@ Pending or canceled waivers, incomplete trade negotiation records, and
 slot-only lineup activity are excluded. Linked trade workflow records collapse
 to one canonical executed trade.
 
+ESPN nightly roster processing may return a transaction with
+`scoringPeriodId = 0`. The adapter uses the scoring period requested from the
+transactions endpoint as the effective period while retaining internally that
+the source value was inferred. A zero-period transaction returned for multiple
+requested periods is rejected as ambiguous.
+
 Historical trade workflow records are not shape-consistent: accepted trades
 may omit `status`, and declined-trade items may contain a null action type.
 Boundary validation accepts those nullable fields because they are not needed

@@ -201,7 +201,7 @@ const espnTransactionSchema = z.object({
   id: z.string(),
   type: z.string(),
   status: z.string().nullable().optional(),
-  scoringPeriodId: z.int().positive(),
+  scoringPeriodId: z.int().nonnegative(),
   teamId: z.int().nullable().optional(),
   bidAmount: z.number().nonnegative().nullable().optional(),
   proposedDate: z.number().nonnegative().nullable().optional(),
@@ -216,6 +216,10 @@ const espnTransactionsResponseSchema = z.object({
 
 type EspnTransaction = z.infer<typeof espnTransactionSchema>;
 type EspnTransactionItem = z.infer<typeof espnTransactionItemSchema>;
+type ResolvedEspnTransaction = EspnTransaction & {
+  sourceScoringPeriodId: number;
+  scoringPeriodInferred: boolean;
+};
 
 const espnCatalogPlayerSchema = z.object({
   id: z.int(),
@@ -523,6 +527,23 @@ function earliestOrNull(values: (number | null | undefined)[]): number | null {
 function latestOrNull(values: (number | null | undefined)[]): number | null {
   const present = values.filter((value): value is number => value != null);
   return present.length > 0 ? Math.max(...present) : null;
+}
+
+function resolveTransactionScoringPeriod(
+  transaction: EspnTransaction,
+  requestedScoringPeriod: number,
+): ResolvedEspnTransaction {
+  const sourceScoringPeriodId = transaction.scoringPeriodId;
+
+  return {
+    ...transaction,
+    scoringPeriodId:
+      sourceScoringPeriodId > 0
+        ? sourceScoringPeriodId
+        : requestedScoringPeriod,
+    sourceScoringPeriodId,
+    scoringPeriodInferred: sourceScoringPeriodId === 0,
+  };
 }
 
 function summarizePayload(payload: unknown) {
@@ -1114,7 +1135,7 @@ export class EspnFantasySource
       "season",
       externalId(leagueId, "season", input.year),
     );
-    const rawTransactionsById = new Map<string, EspnTransaction>();
+    const rawTransactionsById = new Map<string, ResolvedEspnTransaction>();
 
     for (const scoringPeriod of scoringPeriods) {
       const payload = await this.requestJson(
@@ -1124,7 +1145,25 @@ export class EspnFantasySource
       );
 
       for (const transaction of payload.transactions ?? []) {
-        rawTransactionsById.set(transaction.id, transaction);
+        const resolved = resolveTransactionScoringPeriod(
+          transaction,
+          scoringPeriod,
+        );
+        const existing = rawTransactionsById.get(transaction.id);
+
+        if (
+          existing?.scoringPeriodInferred &&
+          resolved.scoringPeriodInferred &&
+          existing.scoringPeriodId !== resolved.scoringPeriodId
+        ) {
+          throw new EspnMappingError(
+            `ESPN transaction ${transaction.id} with scoring period 0 was returned for multiple scoring periods`,
+          );
+        }
+
+        if (!existing || existing.scoringPeriodInferred) {
+          rawTransactionsById.set(transaction.id, resolved);
+        }
       }
     }
 
@@ -1229,7 +1268,7 @@ export class EspnFantasySource
     );
     const transactions: FantasyTransaction[] = [];
     const transactionItems: FantasyTransactionItem[] = [];
-    const tradeGroups = new Map<string, EspnTransaction[]>();
+    const tradeGroups = new Map<string, ResolvedEspnTransaction[]>();
 
     const pushItems = (
       transactionId: CanonicalId,
