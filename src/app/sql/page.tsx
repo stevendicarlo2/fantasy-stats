@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { SafeOperationalError } from "@/application/errors";
+import { isSafeOperationalError } from "@/application/errors";
 import { getWebRuntime } from "@/server/runtime/web-runtime";
 
 import { SqlConsole } from "./sql-console";
@@ -17,7 +17,7 @@ async function loadSqlConsole() {
     return {
       ok: false as const,
       message:
-        error instanceof SafeOperationalError
+        isSafeOperationalError(error)
           ? error.message
           : "The SQL console could not initialize its server runtime.",
     };

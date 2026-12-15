@@ -1,4 +1,7 @@
-import { SafeOperationalError } from "@/application/errors";
+import {
+  isSafeOperationalError,
+  SafeOperationalError,
+} from "@/application/errors";
 import type { NamedSqlParameters } from "@/application/ports/database-provider";
 import {
   normalizeSqlConsoleQuery,
@@ -126,7 +129,7 @@ export async function executeSqlConsoleAction(
     return {
       status: "error",
       message:
-        error instanceof SafeOperationalError
+        isSafeOperationalError(error)
           ? error.message
           : error instanceof Error
             ? error.message
@@ -188,7 +191,7 @@ export async function executeSqlQueryAssistantAction(
     return {
       status: "error",
       message:
-        error instanceof SafeOperationalError
+        isSafeOperationalError(error)
           ? error.message
           : generatedQuery && error instanceof Error
             ? error.message

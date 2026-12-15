@@ -6,6 +6,7 @@ vi.mock("@/server/runtime/web-runtime", () => ({
 }));
 
 import { getWebRuntime } from "@/server/runtime/web-runtime";
+import { SafeOperationalError } from "@/application/errors";
 import { POST } from "./route";
 
 describe("POST /api/sql/copilot", () => {
@@ -48,6 +49,71 @@ describe("POST /api/sql/copilot", () => {
     expect(response.status).toBe(415);
     await expect(response.json()).resolves.toEqual({
       message: "Copilot requests must use application/json",
+    });
+  });
+
+  it("preserves safe errors from separately loaded runtime modules", async () => {
+    vi.resetModules();
+    const { SafeOperationalError: RuntimeError } = await import(
+      "@/application/errors"
+    );
+    const error = new RuntimeError(
+      "Copilot did not finish generating the query within 180 seconds",
+    );
+    expect(error).not.toBeInstanceOf(SafeOperationalError);
+    vi.mocked(getWebRuntime).mockResolvedValue({
+      sqlQueryAssistantService: {
+        generate: vi.fn().mockRejectedValue(error),
+      },
+    } as unknown as Awaited<ReturnType<typeof getWebRuntime>>);
+
+    const response = await POST(
+      new Request("http://localhost/api/sql/copilot", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://localhost",
+        },
+        body: JSON.stringify({
+          request: "Show data",
+          runGeneratedQuery: false,
+        }),
+      }),
+    );
+
+    expect(JSON.parse((await response.text()).trim())).toEqual({
+      type: "error",
+      message: error.message,
+    });
+  });
+
+  it.each([
+    new Error("Internal diagnostic must not be exposed"),
+    { safeForAudit: true, message: "Untrusted error-shaped value" },
+  ])("does not expose unexpected generation errors: %j", async (error) => {
+    vi.mocked(getWebRuntime).mockResolvedValue({
+      sqlQueryAssistantService: {
+        generate: vi.fn().mockRejectedValue(error),
+      },
+    } as unknown as Awaited<ReturnType<typeof getWebRuntime>>);
+
+    const response = await POST(
+      new Request("http://localhost/api/sql/copilot", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://localhost",
+        },
+        body: JSON.stringify({
+          request: "Show data",
+          runGeneratedQuery: false,
+        }),
+      }),
+    );
+
+    expect(JSON.parse((await response.text()).trim())).toEqual({
+      type: "error",
+      message: "Copilot query generation failed unexpectedly",
     });
   });
 
