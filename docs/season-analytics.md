@@ -23,67 +23,27 @@ Changing the selection navigates directly to that season's overview.
 Playoff and consolation weeks are excluded. Manual score adjustments are
 already included through the effective-score SQL views.
 
-## Filters
+## Filters, table, and chart
 
-Available filters are:
+Users filter by people, an inclusive week range, metrics (NP, ANP, fantasy
+score), and team or opponent perspective. Filters live only in client state
+and reset on reload, season change, or navigation.
 
-- People, including Select All and Clear controls
-- Inclusive regular-season range using a dual-handle slider
-- One or more metrics: NP, ANP, and fantasy score
-- Independently toggled team and opponent perspectives
-- One metric and perspective combination for weekly table cells
+One sortable table shows either default standings (everyone, full regular
+season, with a cutoff line after the configured number of playoff teams) or
+filtered values. A weekly line chart plots the same filtered records; the
+table and chart share pure filtering and series-generation functions so they
+stay consistent.
 
-Filters are intentionally temporary. They are held only in client component
-state and reset when the page reloads, the season changes, or navigation leaves
-the page.
+## Heat-scale colors
 
-Clicking or beginning a drag anywhere on the week track moves the nearest
-handle, so selecting a new bound does not require first grabbing its knob.
+Each metric has its own color scale, shared by team and opponent values, so
+equal values always get equal colors:
 
-## Standings and weekly breakdown
+- Weekly cells scale across every franchise and every regular-season week.
+- Totals scale across every franchise's totals for the selected week range.
 
-One table provides both standings and weekly detail. Its mode toggle chooses
-between:
-
-- Default standings, which always show every person, the complete regular
-  season, team NP and ANP totals, and weekly team ANP.
-- Filtered values, which apply the people and week filters, show totals for
-  every selected metric and perspective, and use the weekly-value selector for
-  week cells and standings order.
-
-Every column is sortable. Total and weekly values are color-scaled from lower
-to higher values, with a separate scale for each metric (NP, ANP, and score).
-Weekly heat-scale bounds use every franchise and every recorded regular-season
-week, shared by team and opponent values. Equal values have equal colors across
-weeks and perspectives, even when people or week filters change.
-Totals use separate per-metric scales based on every franchise's totals for the
-selected week range, shared by team and opponent totals regardless of which
-perspectives are visible. Hiding rows does not change either scale.
-Person, team, and visible total columns remain frozen during horizontal
-scrolling. Default standings show a cutoff rule after the season's configured
-number of ESPN playoff teams; filtered standings and alternate sorts omit it.
-
-Rows represent canonical franchises using curated person display names and
-the ESPN team name stored for the selected season.
-Whole numbers are displayed without trailing decimal zeroes.
-
-## Chart
-
-The weekly line chart uses the same filtered records as the table:
-
-- Each person, metric, and perspective creates a separate series.
-- Each person has one stable, deterministic color.
-- NP is solid, ANP is dashed, and fantasy score is dotted.
-- Opponent series use the same person color and metric pattern at lower
-  opacity.
-- The custom legend names and previews each series' metric and perspective.
-- Straight line segments are used instead of smoothed curves.
-- Tooltip entries are sorted from the highest visible value to the lowest.
-- NP and ANP use the points axis.
-- Fantasy scores use a separate score axis.
-
-Because the table and chart share pure filtering and series-generation
-functions, their visible data should remain consistent.
+Hiding people or perspectives never changes either scale.
 
 The application analytics module returns semantic rows, ranks, ranges, and
 chart-series identities. React components own interaction and rendering, while

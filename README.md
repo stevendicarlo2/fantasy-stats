@@ -15,7 +15,7 @@ npm run dev
 
 Credentials are validated only when the associated server-side database or ESPN
 operation runs. See [local development setup](docs/development.md) and the
-[initial plan](docs/initialPlan.md).
+[initial plan](plans/initialPlan.md).
 
 Import or refresh a season with the same application service used by the web
 application:

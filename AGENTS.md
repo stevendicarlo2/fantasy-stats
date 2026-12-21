@@ -16,5 +16,7 @@
 - Before changing behavior, search for and read relevant documentation in the repository-wide `docs/` directory and in the affected subsystem or implementation.
 - Treat documentation README files as guides to documentation organization, not exhaustive indexes of available documents.
 - Keep product-specific rules in documentation rather than duplicating them in this file.
+- Write documentation for a human reader: summarize how things work and why, call out tricky or non-obvious details, and include reference facts a reader would want at hand even if the code also shows them. Leave out exhaustive detail that only clutters, such as describing a screen's layout and contents beyond a brief summary.
+- Keep implementation plans in `plans/`. They are historical records of what was planned, not current documentation.
 - Update directly affected documentation when behavior, interfaces, assumptions, or operational requirements change.
 - If documentation, implementation, and the requested change disagree, surface the conflict rather than guessing or silently choosing one.

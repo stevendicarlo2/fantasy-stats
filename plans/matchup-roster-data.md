@@ -9,8 +9,8 @@ and roster-changing transactions needed to explain those rosters.
 This document is the implementation contract for the feature. Read it with:
 
 - [Fantasy Stats Initial Plan](initialPlan.md)
-- [Storage Providers](storage.md)
-- [Playoff Qualification and Matchups](playoffs.md)
+- [Storage Providers](../docs/storage.md)
+- [Playoff Qualification and Matchups](../docs/playoffs.md)
 - [ESPN Fantasy Source Adapter](../src/server/adapters/fantasy/espn/docs/adapter.md)
 
 When this document and older deferred-scope language disagree, this document
@@ -640,7 +640,7 @@ typed application reads for future UI work.
 - Preserve existing data and scoring views.
 - Update [Fantasy Stats Initial Plan](initialPlan.md) to remove roster, player,
   and transaction ingestion from deferred scope after implementation.
-- Update [Storage Providers](storage.md) with dataset-level import,
+- Update [Storage Providers](../docs/storage.md) with dataset-level import,
   availability, and refresh behavior.
 - Update the ESPN adapter documentation with the new fantasy views and
   historical boundary.

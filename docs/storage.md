@@ -74,16 +74,7 @@ FANTASY_STATS_LOCAL_DATABASE_FILE=.data/fantasy-stats.db
 ```
 
 The database-file setting is optional and defaults to the path shown above.
-The dashboard applies migrations during server initialization, lists imported
-seasons and recent import runs, shows active work, last successful
-synchronization, and the latest dataset error, and provides Refresh all and
-per-dataset controls. The top form imports new seasons only. Selected datasets
-run in dependency order with live per-dataset progress; core is required for a
-new season.
-Imported season links show cumulative regular-season ANP qualification
-standings and weekly effective-score, NP, head-to-head bonus, and ANP results.
-Each matchup links to weekly roster detail with actual and projected fantasy
-points. Multi-week matchups expose one roster view per scoring period.
+The web server applies migrations during initialization.
 
 See [Automatic Data Synchronization](automatic-data-sync.md) for freshness,
 live-game polling, retry, and database-global lease behavior.

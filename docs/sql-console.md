@@ -33,20 +33,10 @@ credentials such as Turso and ESPN environment variables are not inherited.
 Generation requests require same-origin JSON posts. Leaving the page aborts the
 browser stream and terminates the Copilot subprocess before a generated query
 can be executed.
-The browser keeps the submitted question visible as read-only text while
-generation is running. It streams sanitized progress messages for Copilot
-assistant updates, repository file reads, and migration discovery without
-exposing file contents or absolute local paths. Copilot's conversational
-explanation is streamed separately as it arrives. When generation finishes,
-the question editor is restored, the progress history and final explanation
-remain visible, and the generated SQL and parameters are loaded into their
-existing editors. **Generate & run** continues to execute the validated query
-and display its result table.
-
-Generated statements and manually submitted queries are formatted with the
-SQLite dialect before they are loaded into the editor or executed. Keywords
-are uppercased and clauses, selected columns, joins, and conditions are split
-across indented lines for readability.
+While generation runs, the page streams sanitized progress and Copilot's
+explanation; progress messages never expose file contents or absolute local
+paths. Generated and manual queries are formatted with the SQLite dialect
+before they are loaded or executed.
 
 The CLI uses JSONL streaming events internally. Its final model response is a
 strict JSON object containing a user-facing explanation, SQL statement, and
@@ -124,21 +114,9 @@ not start with a number. Parameters may contain strings, finite numbers, and
 `null`. The console accepts at most 50 parameters and displays at most the
 first 500 result rows.
 
-Submitting a query immediately replaces any previous result or error in the
-results panel. Copilot requests show **Generating...** while the query is being
-created, then **Running query...** once a generated query begins execution.
-Manual submissions show **Running query...** immediately. Database syntax and
-execution failures are returned in the results panel so the statement can be
-corrected directly.
-
-## Starter queries
-
-The page includes editable examples for:
-
-- Imported seasons
-- Regular-season ANP standings
-- Weekly effective scores, NP, head-to-head bonuses, and ANP
-- Manual matchup score adjustments
+Database syntax and execution failures are shown in the results panel so the
+statement can be corrected directly. The page also offers editable starter
+queries.
 
 The console is intentionally read-only. Imports, refreshes, and matchup
 adjustments must continue to use their validated application workflows.
