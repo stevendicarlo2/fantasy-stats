@@ -39,6 +39,18 @@ export class SeasonDataQueryService {
     }>;
   }
 
+  async getPostseasonPage(seasonYear: number) {
+    const [bracket, availableYears] = await Promise.all([
+      this.seasonStats.getPostseasonBracket(seasonYear),
+      this.seasonStats.getAvailableSeasonYears(),
+    ]);
+    const sync = bracket
+      ? await this.sync.observeView(seasonYear, "season")
+      : noSyncState();
+
+    return { data: { bracket, availableYears }, sync };
+  }
+
   async getMatchupPage(
     seasonYear: number,
     matchupId: CanonicalId,

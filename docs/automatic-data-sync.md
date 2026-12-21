@@ -60,7 +60,7 @@ The page profiles are:
 
 | Page | Normal datasets | Live datasets |
 |---|---|---|
-| Season | core | core, rosters, player stats |
+| Season overview and postseason bracket | core | core, rosters, player stats |
 | Matchup | core, rosters, player stats | core, rosters, player stats |
 | Adjustments | core | core |
 

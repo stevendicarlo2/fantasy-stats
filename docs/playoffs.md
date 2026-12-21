@@ -59,12 +59,34 @@ These phases are informational, not exhaustive filters: eliminated teams keep
 playing every remaining postseason week, and their scores stay in the
 database and remain queryable via the eliminated phase values when needed.
 
+## Seed tiebreakers
+
+Ties in regular-season ANP are broken by total regular-season fantasy points,
+then franchise ID. This is an interim approximation of the league's rule; the
+ordered tiebreaker list in `src/application/services/playoff-seeding.ts` is
+the single place to change it.
+
+## Postseason bracket view
+
+- Imported matchups are the only source of truth. Anything the view adds
+  (bye teams prefilled into the next round, **TBD** future rounds) is a
+  display placeholder that an imported matchup always replaces.
+- Rounds use standard bracket positions ordered by best seed (best first,
+  second best last). Because the league picks its own pairings, these
+  positions order each round; they do not trace which game fed which.
+- Future rounds are only drawn when the latest round fills its bracket.
+  Otherwise just the next round is shown so byes still advance, rather than
+  guessing the league's format.
+- Eliminated-phase games are shown separately as not counting and are never
+  projected forward.
+
 ## Unplayed matchups
 
-ESPN schedules every matchup period for the full season up front and reports
-a score of 0 for any period that has not started yet, indistinguishable from
-a genuine final score. The ESPN adapter tracks the league's current scoring
-period and omits score rows for any matchup period it has not reached, so an
-unplayed matchup has no rows in `imported_matchup_scores` at all rather than
-a misleading 0. Views and queries built on `imported_matchup_scores` use inner
-joins, so unplayed matchups are excluded automatically.
+ESPN can report scheduled matchups with a score of 0 for periods that have not
+started yet, indistinguishable from a genuine final score. It may omit later
+postseason pairings entirely until they are set. The ESPN adapter tracks the
+league's current scoring period and omits score rows for any matchup period it
+has not reached, so an unplayed matchup has no rows in
+`imported_matchup_scores` at all rather than a misleading 0. Views and queries
+built on `imported_matchup_scores` use inner joins, so unplayed matchups are
+excluded automatically.

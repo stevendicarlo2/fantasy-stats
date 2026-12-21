@@ -111,6 +111,12 @@ export default async function SeasonPage({ params }: SeasonPageProps) {
           />
           <Link
             className="page-action"
+            href={`/seasons/${stats.year}/postseason`}
+          >
+            Postseason bracket
+          </Link>
+          <Link
+            className="page-action"
             href={`/seasons/${stats.year}/adjustments`}
           >
             Manage score adjustments

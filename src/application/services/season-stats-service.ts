@@ -4,6 +4,11 @@ import type {
 } from "@/application/ports/database-provider";
 import { SafeOperationalError } from "@/application/errors";
 
+import {
+  buildPostseasonBracket,
+  type SeasonPostseasonBracket,
+} from "./postseason-bracket";
+
 export interface SeasonMatchupResult {
   id: string;
   week: number;
@@ -44,6 +49,7 @@ type SeasonStatsDatabase = Pick<
   DatabaseProvider,
   | "getSeasonImportSnapshot"
   | "listImportedSeasonYears"
+  | "listFranchiseDisplayNames"
   | "listWeeklyTeamResults"
 >;
 
@@ -52,6 +58,26 @@ export class SeasonStatsService {
 
   getAvailableSeasonYears(): Promise<number[]> {
     return this.database.listImportedSeasonYears();
+  }
+
+  async getPostseasonBracket(
+    seasonYear: number,
+  ): Promise<SeasonPostseasonBracket | null> {
+    if (!Number.isInteger(seasonYear)) {
+      throw new Error("Season year must be an integer");
+    }
+
+    const snapshot = await this.database.getSeasonImportSnapshot(seasonYear);
+    if (!snapshot) {
+      return null;
+    }
+
+    const [weeklyResults, displayNames] = await Promise.all([
+      this.database.listWeeklyTeamResults(seasonYear),
+      this.database.listFranchiseDisplayNames(),
+    ]);
+
+    return buildPostseasonBracket(snapshot, weeklyResults, displayNames);
   }
 
   async getSeasonStats(seasonYear: number): Promise<SeasonStats | null> {
